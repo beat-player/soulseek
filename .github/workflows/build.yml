@@ -1,0 +1,36 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            platform: linux
+          - os: windows-latest
+            platform: windows
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: lde-org/setup-lde@v2
+        with:
+          version: nightly
+
+      # build.lua embeds src/assets/fonts/Icons.ttf as the module beat-soulseek.beat.icon_font.
+      - name: Bundle
+        run: lde bundle --outfile beat-soulseek.lua
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beat-soulseek-${{ matrix.platform }}
+          path: beat-soulseek.lua
+          if-no-files-found: error

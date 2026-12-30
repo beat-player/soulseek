@@ -1,0 +1,6 @@
+/target/
+/beat-soulseek.lua
+.lye/
+.idea/sploot
+run.ps1
+run.sh
