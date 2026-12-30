@@ -2,8 +2,8 @@
 local fs = require("fs")
 local path = require("path")
 
-local Session = require("beat-soulseek.client.session")
-local types = require("beat-soulseek.beat.ui.types")
+local Session = require("soulseek.client.session")
+local types = require("soulseek.beat.ui.types")
 
 ---@class beat.SoulseekDownload
 ---@field username string

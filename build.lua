@@ -1,6 +1,6 @@
 -- Build-time assets. The plugin's icon face lives under src/assets, which lde copies into the target
 -- before this runs. A bundled plugin carries no asset directory beside it, so the bytes are written
--- as a Lua string in the package target: `require("beat-soulseek.beat.icon_font")` returns the face.
+-- as a Lua string in the package target: `require("soulseek.beat.icon_font")` returns the face.
 local build = require("lde-build")
 
 local escapes = { [34] = '\\"', [92] = "\\\\", [9] = "\\t", [10] = "\\n", [13] = "\\r" }

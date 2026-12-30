@@ -2,7 +2,7 @@
 -- Our connection abstraction is very generalized on purpose for this reason.
 
 local socket = require("socket")
-local messages = require("beat-soulseek.protocol.messages")
+local messages = require("soulseek.protocol.messages")
 
 -- The socket library only offers connects that wait for the handshake, so `dial` starts one through
 -- the same raw layer the library picked for this platform.

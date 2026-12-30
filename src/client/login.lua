@@ -1,6 +1,6 @@
 -- Logging in to the Soulseek server and announcing ourselves.
 
-local messages = require("beat-soulseek.protocol.messages")
+local messages = require("soulseek.protocol.messages")
 
 ---@param Session SoulseekSession
 return function(Session)

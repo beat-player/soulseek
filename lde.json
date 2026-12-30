@@ -1,5 +1,5 @@
 {
-	"name": "beat-soulseek",
+	"name": "soulseek",
 	"description": "Soulseek search and downloads for beat.",
 	"version": "0.1.0",
 	"dependencies": {

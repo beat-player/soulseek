@@ -1,6 +1,6 @@
 -- All soulseek messages, split per category (server/peer)
 
-local wire = require("beat-soulseek.protocol.wire")
+local wire = require("soulseek.protocol.wire")
 local deflate = require("deflate-sys")
 local bit = require("bit")
 

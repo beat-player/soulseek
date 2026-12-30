@@ -1,8 +1,8 @@
 -- Soulseek session management, handles all of the server and peer machinery while the actual features are split outside of this file.
 
 local socket = require("socket")
-local Connection = require("beat-soulseek.transport.connection")
-local messages = require("beat-soulseek.protocol.messages")
+local Connection = require("soulseek.transport.connection")
+local messages = require("soulseek.protocol.messages")
 
 ---@class SoulseekSession
 ---@field username string
@@ -429,8 +429,8 @@ function Session:connect(host, port)
 end
 
 -- Set up session features
-require("beat-soulseek.client.login")(Session)
-require("beat-soulseek.client.search")(Session)
-require("beat-soulseek.client.download")(Session)
+require("soulseek.client.login")(Session)
+require("soulseek.client.search")(Session)
+require("soulseek.client.download")(Session)
 
 return Session

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Regenerates src/assets/fonts/Icons.ttf, the face the plugin's own icons are drawn from, from the
-// SVGs in icons/. build.lua embeds it as the module `beat-soulseek.beat.icon_font` on every build,
+// SVGs in icons/. build.lua embeds it as the module `soulseek.beat.icon_font` on every build,
 // so the bundle carries it; rerun this after changing an SVG and commit the face.
 // `src/init.lua` registers each glyph with `beat.icon`; the codepoints below must match it.
 //
@@ -22,7 +22,7 @@ const icons = [
 ];
 
 const font = new SVGIcons2SVGFontStream({
-	fontName: "beat-soulseek-icons",
+	fontName: "soulseek-icons",
 	normalize: true,
 	centerHorizontally: true,
 	centerVertically: true,
@@ -34,7 +34,7 @@ const chunks = [];
 font.on("data", (chunk) => chunks.push(chunk));
 font.on("error", (error) => { throw error; });
 font.on("end", () => {
-	const ttf = svg2ttf(chunks.join(""), { fontName: "beat-soulseek-icons", version: "1.0", ts: 0 });
+	const ttf = svg2ttf(chunks.join(""), { fontName: "soulseek-icons", version: "1.0", ts: 0 });
 	const bytes = Buffer.from(ttf.buffer);
 	fs.mkdirSync(path.dirname(output), { recursive: true });
 	fs.writeFileSync(output, bytes);

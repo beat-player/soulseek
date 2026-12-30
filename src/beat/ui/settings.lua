@@ -4,7 +4,7 @@
 local wonderland = require("wonderland")
 local ui = require("beat-ui")
 
-local types = require("beat-soulseek.beat.ui.types")
+local types = require("soulseek.beat.ui.types")
 
 local div, text, sty = wonderland.div, wonderland.text, wonderland.sty
 

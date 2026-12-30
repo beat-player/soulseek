@@ -25,12 +25,12 @@ jobs:
         with:
           version: nightly
 
-      # build.lua embeds src/assets/fonts/Icons.ttf as the module beat-soulseek.beat.icon_font.
+      # build.lua embeds src/assets/fonts/Icons.ttf as the module soulseek.beat.icon_font.
       - name: Bundle
-        run: lde bundle --outfile beat-soulseek.lua
+        run: lde bundle --outfile soulseek.lua
 
       - uses: actions/upload-artifact@v4
         with:
-          name: beat-soulseek-${{ matrix.platform }}
-          path: beat-soulseek.lua
+          name: soulseek-${{ matrix.platform }}
+          path: soulseek.lua
           if-no-files-found: error

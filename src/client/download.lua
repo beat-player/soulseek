@@ -1,4 +1,4 @@
-local messages = require("beat-soulseek.protocol.messages")
+local messages = require("soulseek.protocol.messages")
 
 ---@class DownloadListener
 ---@field onQueued? fun(username: string, file: SoulseekFile, position: integer)

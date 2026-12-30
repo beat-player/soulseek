@@ -6,8 +6,8 @@
 local wonderland = require("wonderland")
 local ui = require("beat-ui")
 
-local files = require("beat-soulseek.beat.ui.files")
-local types = require("beat-soulseek.beat.ui.types")
+local files = require("soulseek.beat.ui.files")
+local types = require("soulseek.beat.ui.types")
 
 local div, text, sty = wonderland.div, wonderland.text, wonderland.sty
 

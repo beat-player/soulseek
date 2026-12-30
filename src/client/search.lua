@@ -1,6 +1,6 @@
 -- Searching the Soulseek network and collecting the peers' results.
 
-local messages = require("beat-soulseek.protocol.messages")
+local messages = require("soulseek.protocol.messages")
 
 ---@param Session SoulseekSession
 return function(Session)

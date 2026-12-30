@@ -1,4 +1,4 @@
-# beat-soulseek 🛜
+# soulseek 🛜
 
 Beat plugin for adding a built-in Soulseek client. This allows you to search for music and download it directly from within Beat, without needing to run a separate Soulseek client.
 
