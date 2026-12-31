@@ -91,6 +91,11 @@ function searchPage.update(app, page, message)
 			app:act({ type = "soulseek:download", username = message.username, file = message.file })
 		end
 		return true
+	elseif kind == "soulseek:cancel" then
+		if type(message.username) == "string" and type(message.files) == "table" then
+			app:act({ type = "soulseek:cancelFolder", username = message.username, files = message.files })
+		end
+		return true
 	elseif kind == "soulseek:toggle" then
 		if type(message.key) == "string" then
 			state.open[message.key] = message.open == true
@@ -620,8 +625,14 @@ local function viewRow(ctx, service, row, layout, width, height)
 
 		local action
 		if progress ~= nil and progress.active then
-			action = text(("%d / %d"):format(progress.done, progress.count))
-				:style(ctx:s():w(actionWidth):text(ctx:type("sm")):weight("semibold"):fg(ctx:color("accent")))
+			action = ui.button(
+				ctx,
+				{
+					label = "Cancel",
+					width = actionWidth,
+					onClick = { type = "soulseek:cancel", username = row.username, files = list }
+				}
+			)
 		else
 			action = ui.button(
 				ctx,

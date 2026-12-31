@@ -40,12 +40,44 @@ return function(Session)
         end
     end
 
+    ---@param username string
+    ---@param file SoulseekFile
+    function Session:cancelDownload(username, file)
+        local key = downloadKey(username, file)
+        local want = self.wanted[key]
+
+        if want then
+            self.wanted[key] = nil
+            want.listener.onFailed?.(username, file, "Cancelled")
+            return
+        end
+
+        -- Check current transfers.
+        for token, transfer in pairs(self.transfers) do
+            if transfer.username == username and transfer.filename == file.filename then
+                self.transfers[token] = nil
+                transfer.listener.onFailed?.(username, file, "Cancelled")
+                return
+            end
+        end
+
+        -- Check current receiving.
+        for token, receiving in pairs(self.receiving) do
+            if receiving.username == username and receiving.filename == file.filename then
+                self.receiving[token].cancelled = true
+                self:drop(receiving.conn)
+                self.receiving[token] = nil
+                return
+            end
+        end
+    end
+
     ---@param conn Connection
     ---@diagnostic disable-next-line: type
     function Session:receiveFile(conn)
         conn.category = nil -- No more messages, just raw bytes
 
-        local transfer, out, received
+        local transfer, out, received, token
 
         --- Closes the output file once; safe to call again after the download already ended.
         ---@param status string
@@ -81,14 +113,16 @@ return function(Session)
                 return -- On the off-chance they partially sent the header.
             end
 
-            local token = messages.file.readTransferInit(header, 1)
+            token = messages.file.readTransferInit(header, 1)
             transfer = self.transfers[token]
             if not transfer then
                 print("[slsk] Received file transfer for unknown token " .. token .. ", ignoring.")
                 self:drop(conn)
                 return
             end
-            self.transfers[token] = nil -- No more tracking, we got it.
+
+            self.transfers[token] = nil -- No more tracking as a transfer, we got it.
+            self.receiving[token] = {username = transfer.username, filename = transfer.filename, conn = conn, cancelled = false}
 
             out, received = assert(io.open(transfer.path, "wb")), 0
             conn:push(messages.file.writeOffset(0)) -- Start sending the file from the beginning.
@@ -100,7 +134,9 @@ return function(Session)
 
         conn.onDropped = function()
             if not finishedCleanly and transfer then
-                transfer.listener.onFailed?.(transfer.username, {filename = transfer.filename}, "Connection dropped")
+                local wasCancelled = self.receiving[token]?.cancelled
+                self.receiving[token] = nil
+                transfer.listener.onFailed?.(transfer.username, {filename = transfer.filename}, wasCancelled and "Cancelled" or "Connection dropped")
             end
 
             close("ended early") -- No-op if it already finished.

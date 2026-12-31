@@ -14,6 +14,7 @@ local types = require("soulseek.beat.ui.types")
 ---@field received integer
 ---@field size integer
 ---@field error string?
+---@field cancelled boolean? the listener cancelled it, so its failure isn't worth a toast
 ---@field task beat.Task?
 ---@field group beat.SoulseekDownloadGroup?
 
@@ -169,6 +170,20 @@ function Service:downloadFolder(username, files, name)
     end
 end
 
+--- Cancels every download among `files` from one peer that is still queued or downloading.
+---@param username string
+---@param files SoulseekFile[]
+function Service:cancelFolder(username, files)
+    for _, file in ipairs(files) do
+        local download = self:downloadFor(username, file)
+        if download ~= nil and (download.state == "queued" or download.state == "downloading") then
+            download.cancelled = true
+            self.session:cancelDownload(username, file)
+        end
+    end
+    self.dirty = true
+end
+
 ---@param group beat.SoulseekDownloadGroup
 ---@param saved boolean
 function Service:settle(group, saved)
@@ -243,7 +258,9 @@ function Service:download(username, file, folder, group)
         download.error = reason
         self.dirty = true
         if download.task ~= nil then download.task:fail(reason) end
-        self.toast:show("Could not download " .. name .. ": " .. reason, "error")
+        if not download.cancelled then
+            self.toast:show("Could not download " .. name .. ": " .. reason, "error")
+        end
         if group ~= nil then self:settle(group, false) end
     end
 
@@ -270,6 +287,13 @@ Service.on = {
     ["soulseek:downloadFolder"] = function(self, message)
         if type(message.username) ~= "string" or type(message.files) ~= "table" or type(message.name) ~= "string" then return end
         self:downloadFolder(message.username, message.files, message.name)
+    end,
+
+    ---@param self beat.SoulseekService
+    ---@param message beat.Message
+    ["soulseek:cancelFolder"] = function(self, message)
+        if type(message.username) ~= "string" or type(message.files) ~= "table" then return end
+        self:cancelFolder(message.username, message.files)
     end,
 
     --- Flips one file type in the plugin's settings, which saves it.

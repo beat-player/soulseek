@@ -15,7 +15,8 @@ local messages = require("soulseek.protocol.messages")
 ---@field searches table<integer, {query: string, startedAt: integer, files: table<string, SoulseekFile[]>, reported: boolean?}>
 ---@field peers table<username, Connection>
 ---@field wanted table<string, {username: string, file: SoulseekFile, path: string, listener: DownloadListener}> What we *want* to download.
----@field transfers table<integer, {username: string, filename: string, size: integer, path: string, listener: DownloadListener}> What we're *actually* downloading.
+---@field transfers table<integer, {username: string, filename: string, size: integer, path: string, listener: DownloadListener}> What we're waiting on to download.
+---@field receiving table<integer, {username: string, filename: string, conn: Connection, cancelled: boolean}> What we're actually downloading.
 ---@field incomingPeers integer how many peers reached our listen port by themselves
 ---@field failedDials integer how many peers we tried to reach and couldn't
 ---@field watcher socket.Watcher
@@ -31,6 +32,7 @@ local messages = require("soulseek.protocol.messages")
 ---@field search fun(self: SoulseekSession, query: string): integer
 ---@field getSearchResults fun(self: SoulseekSession, searchId: integer): {query: string, startedAt: integer, files: table<string, SoulseekFile[]>, reported: boolean?}?
 ---@field download fun(self: SoulseekSession, username: string, file: SoulseekFile, path: string): DownloadListener
+---@field cancelDownload fun(self: SoulseekSession, username: string, file: SoulseekFile)
 ---@field queueWanted fun(self: SoulseekSession, conn: Connection, username: string)
 ---@field receiveFile fun(self: SoulseekSession, conn: Connection)
 local Session = {}
@@ -76,6 +78,7 @@ function Session.new(options)
         searches = {},
         wanted = {},
         transfers = {},
+        receiving = {},
         incomingPeers = 0,
         failedDials = 0,
         watcher = socket.watch(),
