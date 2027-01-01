@@ -15,8 +15,8 @@ local messages = require("soulseek.protocol.messages")
 ---@field searches table<integer, {query: string, startedAt: integer, files: table<string, SoulseekFile[]>, reported: boolean?}>
 ---@field peers table<username, Connection>
 ---@field wanted table<string, {username: string, file: SoulseekFile, path: string, listener: DownloadListener}> What we *want* to download.
----@field transfers table<integer, {username: string, filename: string, size: integer, path: string, listener: DownloadListener}> What we're waiting on to download.
----@field receiving table<integer, {username: string, filename: string, conn: Connection, cancelled: boolean}> What we're actually downloading.
+---@field transfers table<integer, {username: string, filename: string, size: integer, path: string, listener: DownloadListener, receivedAt: integer}> What we're waiting on to download.
+---@field receiving table<integer, {username: string, filename: string, conn: Connection, cancelled: boolean, listener: DownloadListener}> What we're actually downloading.
 ---@field incomingPeers integer how many peers reached our listen port by themselves
 ---@field failedDials integer how many peers we tried to reach and couldn't
 ---@field watcher socket.Watcher
@@ -298,15 +298,12 @@ function Session:maintain()
     self:connect()
 end
 
---- Closes peer connections that went quiet and that we want nothing more from. Every peer answering
---- a search connects to us and every open connection is polled each step, so they pile up otherwise;
---- a peer reconnects by itself when it has something to say, and we do when we want to download.
---- That includes ones that never got as far as saying who they are, and dials that never settled.
---- File transfers are left to finish or fail by themselves.
+--- Closes peer connections that went quiet and that we want nothing more from.
 function Session:closeIdle()
     local now = os.time()
     if self.idleCheckedAt == now then return end
     self.idleCheckedAt = now
+    self:expireTransfers(now)
 
     local wanting = {}
     for _, want in pairs(self.wanted) do wanting[want.username] = true end
